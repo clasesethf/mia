@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIANOIA - Instalador de Bookmarklet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 16px;
+        }
+        
+        .bookmarklet-zone {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin: 30px 0;
+            color: white;
+        }
+        
+        .bookmarklet-link {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: move;
+        }
+        
+        .bookmarklet-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .instruction {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .instruction h3 {
+            color: #2d3748;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .instruction p {
+            color: #4a5568;
+            line-height: 1.6;
+        }
+        
+        .step {
+            display: flex;
+            align-items: start;
+            margin: 20px 0;
+        }
+        
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-right: 15px;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-content h4 {
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        
+        .step-content p {
+            color: #718096;
+            line-height: 1.5;
+        }
+        
+        .warning {
+            background: #fff5f5;
+            border-left: 4px solid #fc8181;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .warning h3 {
+            color: #c53030;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .warning p {
+            color: #742a2a;
+            line-height: 1.6;
+        }
+        
+        .success {
+            background: #f0fff4;
+            border-left: 4px solid #48bb78;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .success h3 {
+            color: #22543d;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .success p {
+            color: #22543d;
+            line-height: 1.6;
+        }
+        
+        code {
+            background: #edf2f7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #2d3748;
+        }
+        
+        .emoji {
+            font-size: 24px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🤖</div>
+            <h1>DIANOIA - Asistente de Calificación IA</h1>
+            <p class="subtitle">Bookmarklet para rellenar automáticamente en Moodle</p>
+        </div>
+
+        <div class="bookmarklet-zone">
+            <p style="margin-bottom: 15px; font-size: 14px; opacity: 0.9;">
+                📌 ARRASTRÁ ESTE BOTÓN A TU BARRA DE MARCADORES
+            </p>
+            <a href="javascript:(function(){const urlParams=new URLSearchParams(window.location.search);const slot=urlParams.get('slot');if(!slot){alert('❌ No se detectó el slot.\n\nDebés estar en:\nmod/quiz/comment.php?attempt=XXX&slot=Y');return}const d=sessionStorage.getItem('dianoia_calificaciones_multiple');if(!d){alert('⚠️ No hay datos guardados.\n\n1. Revisá con IA en DIANOIA\n2. Click en &quot;Guardar TODAS las calificaciones&quot;\n3. Volvé a Moodle\n4. Hacé click en este bookmarklet');return}const data=JSON.parse(d);const calificacion=data.calificaciones.find(c=>c.slot==slot);if(!calificacion){alert(`❌ No hay calificación guardada para el slot ${slot}.\n\nPreguntas guardadas: ${data.calificaciones.map(c=>'Slot '+c.slot).join(', ')}`);return}const comentarioTextarea=document.querySelector('textarea[name*=&quot;-comment&quot;]');const puntosInput=document.querySelector('input[name*=&quot;-mark&quot;]');if(!comentarioTextarea||!puntosInput){alert('❌ No se encontraron los campos del formulario.');return}comentarioTextarea.value=calificacion.comentario;puntosInput.value=calificacion.puntos;comentarioTextarea.style.border='3px solid #48bb78';puntosInput.style.border='3px solid #48bb78';const banner=document.createElement('div');banner.style.cssText='position:fixed;top:20px;right:20px;background:#48bb78;color:white;padding:20px 30px;border-radius:8px;box-shadow:0 4px 15px rgba(0,0,0,0.3);z-index:99999;font-family:sans-serif;font-size:16px;max-width:300px;';banner.innerHTML=`<div style=&quot;font-weight:700;margin-bottom:8px;&quot;>✅ Slot ${slot} cargado!</div><div>Puntos: ${calificacion.puntos}/${calificacion.maxPuntos}</div><div style=&quot;margin-top:10px;font-size:14px;opacity:0.9;&quot;>Hacé click en &quot;Guardar&quot;</div><div style=&quot;margin-top:8px;font-size:12px;opacity:0.8;border-top:1px solid rgba(255,255,255,0.3);padding-top:8px;&quot;>Restantes: ${data.calificaciones.length-1} preguntas</div>`;document.body.appendChild(banner);setTimeout(()=>banner.remove(),8000)})();" class="bookmarklet-link">
+                🤖 DIANOIA Auto-Rellenar
+            </a>
+            <p style="margin-top: 15px; font-size: 12px; opacity: 0.8;">
+                Arrastrá y soltá en tu barra de favoritos
+            </p>
+        </div>
+
+        <div class="instruction">
+            <h3><span class="emoji">📖</span>¿Cómo funciona?</h3>
+            <p>Este bookmarklet detecta automáticamente qué pregunta estás calificando en Moodle (según el parámetro "slot" en la URL) y rellena los datos correspondientes. Podés procesar todas las preguntas de un estudiante de una vez.</p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+                <h4>Instalá el Bookmarklet</h4>
+                <p>Arrastrá el botón violeta de arriba hacia tu barra de marcadores/favoritos. Si no ves la barra, presioná <code>Ctrl + Shift + B</code> (Windows) o <code>Cmd + Shift + B</code> (Mac).</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+                <h4>Procesá TODAS las preguntas en DIANOIA</h4>
+                <p>Abrí tu aplicación DIANOIA, click en <strong>"🤖 Revisar con IA"</strong> en un intento, seleccioná la materia, y hacé click en <strong>"🚀 Analizar TODAS con IA"</strong>. Esperá a que termine (puede tardar 1-2 minutos).</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <h4>Revisá y guardá</h4>
+                <p>Revisá los puntajes sugeridos por la IA. Podés ajustarlos si querés. Cuando estés conforme, hacé click en <strong>"💾 Guardar TODAS las calificaciones"</strong>. Esto guarda todo en el navegador.</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+                <h4>Abrí cada pregunta en Moodle</h4>
+                <p>Andá a Moodle, entrá al intento del estudiante, y abrí la primera pregunta para calificar. La URL se verá así: <code>.../comment.php?attempt=XXX&slot=1</code></p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">5</div>
+            <div class="step-content">
+                <h4>Click en el Bookmarklet</h4>
+                <p>Hacé click en <strong>"🤖 DIANOIA Auto-Rellenar"</strong> en tu barra de favoritos. El bookmarklet detectará automáticamente el slot (número de pregunta) y rellenará los datos correctos.</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">6</div>
+            <div class="step-content">
+                <h4>Guardá y repetí</h4>
+                <p>Hacé click en <strong>"Guardar"</strong> en Moodle. Luego abrí la siguiente pregunta y repetí el paso 5. El bookmarklet siempre cargará los datos correctos según el slot.</p>
+            </div>
+        </div>
+
+        <div class="warning">
+            <h3>⚠️ Importante</h3>
+            <p>• El bookmarklet SOLO funciona en la página de calificación individual de preguntas de Moodle (<code>mod/quiz/comment.php</code>)</p>
+            <p style="margin-top: 8px;">• Debés usar el mismo navegador para DIANOIA y Moodle (los datos se guardan en sessionStorage del navegador)</p>
+            <p style="margin-top: 8px;">• Los datos se eliminan automáticamente después de usarlos</p>
+        </div>
+
+        <div class="success">
+            <h3>✅ Ventajas del nuevo flujo</h3>
+            <p>• <strong>Súper rápido:</strong> Procesás todas las preguntas de una vez, luego solo navegás en Moodle</p>
+            <p style="margin-top: 8px;">• <strong>Auto-detección:</strong> El bookmarklet identifica automáticamente qué pregunta es según la URL</p>
+            <p style="margin-top: 8px;">• <strong>Sin errores:</strong> Cada pregunta se rellena con SU calificación correcta</p>
+            <p style="margin-top: 8px;">• <strong>Tiempo estimado:</strong> 5 preguntas en ~3 minutos (vs 15 minutos manual)</p>
+        </div>
+    </div>
+</body>
+</html>

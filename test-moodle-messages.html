@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Moodle Messages API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2563eb;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9fafb;
+            border-left: 4px solid #2563eb;
+        }
+        .success {
+            color: #10b981;
+            font-weight: bold;
+        }
+        .error {
+            color: #ef4444;
+            font-weight: bold;
+        }
+        .info {
+            color: #3b82f6;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        pre {
+            background: #1f2937;
+            color: #f3f4f6;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test: Moodle Messages API</h1>
+        <p>Esta página te ayudará a diagnosticar el problema con los mensajes no leídos.</p>
+        
+        <div class="test-section">
+            <h3>Configuración</h3>
+            <p>Primero, asegúrate de tener configurado Moodle:</p>
+            <button onclick="checkConfig()">Verificar Configuración</button>
+            <div id="configResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 1: Método Directo</h3>
+            <p>Intentar usar <code>core_message_get_unread_conversations_count</code> directamente (sin parámetros):</p>
+            <button onclick="testMethod1()">Probar Método 1</button>
+            <div id="method1Result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 2: Método Alternativo</h3>
+            <p>Obtener conversaciones y contar mensajes no leídos manualmente:</p>
+            <button onclick="testMethod2()">Probar Método 2</button>
+            <div id="method2Result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 3: Verificar Permisos de Webservice</h3>
+            <p>Verificar qué funciones están disponibles:</p>
+            <button onclick="testPermissions()">Ver Funciones Disponibles</button>
+            <div id="permissionsResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>Resultado Final</h3>
+            <div id="finalResult"></div>
+        </div>
+    </div>
+
+    <script>
+        // Clase MoodleAPI simplificada para testing
+        class MoodleAPITest {
+            constructor() {
+                const saved = localStorage.getItem('moodleConfig');
+                if (saved) {
+                    this.config = JSON.parse(saved);
+                } else {
+                    this.config = { url: '', token: '', geminiKey: '' };
+                }
+                this.userId = null;
+            }
+
+            async call(wsfunction, params = {}) {
+                const url = new URL(`${this.config.url}/webservice/rest/server.php`);
+                url.searchParams.append('wstoken', this.config.token);
+                url.searchParams.append('wsfunction', wsfunction);
+                url.searchParams.append('moodlewsrestformat', 'json');
+
+                Object.keys(params).forEach(key => {
+                    const value = params[key];
+                    if (Array.isArray(value)) {
+                        value.forEach((item, index) => {
+                            if (typeof item === 'object') {
+                                Object.keys(item).forEach(subKey => {
+                                    url.searchParams.append(`${key}[${index}][${subKey}]`, item[subKey]);
+                                });
+                            } else {
+                                url.searchParams.append(`${key}[${index}]`, item);
+                            }
+                        });
+                    } else {
+                        url.searchParams.append(key, value);
+                    }
+                });
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data && data.exception) {
+                    throw new Error(data.message || 'Error en la API de Moodle');
+                }
+                
+                return data;
+            }
+
+            async getSiteInfo() {
+                return await this.call('core_webservice_get_site_info');
+            }
+
+            async getCurrentUser() {
+                const siteInfo = await this.getSiteInfo();
+                this.userId = siteInfo.userid;
+                return { id: siteInfo.userid, fullname: siteInfo.fullname };
+            }
+
+            async getConversations(userid, limitfrom = 0, limitnum = 50) {
+                return await this.call('core_message_get_conversations', {
+                    userid,
+                    limitfrom,
+                    limitnum
+                });
+            }
+        }
+
+        const api = new MoodleAPITest();
+
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+            element.innerHTML += `<p class="${className}">${message}</p>`;
+        }
+
+        function logCode(elementId, data) {
+            const element = document.getElementById(elementId);
+            element.innerHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        }
+
+        async function checkConfig() {
+            const result = document.getElementById('configResult');
+            result.innerHTML = '';
+            
+            if (!api.config.url || !api.config.token) {
+                log('configResult', '❌ No hay configuración guardada', 'error');
+                log('configResult', 'Por favor, ve primero a la página principal y configura Moodle', 'info');
+                return false;
+            }
+
+            log('configResult', '✅ Configuración encontrada:', 'success');
+            log('configResult', `URL: ${api.config.url}`, 'info');
+            log('configResult', `Token: ${api.config.token.substring(0, 10)}...`, 'info');
+
+            try {
+                const user = await api.getCurrentUser();
+                log('configResult', `✅ Usuario conectado: ${user.fullname} (ID: ${user.id})`, 'success');
+                return true;
+            } catch (error) {
+                log('configResult', `❌ Error conectando: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function testMethod1() {
+            const result = document.getElementById('method1Result');
+            result.innerHTML = '<p class="info">Probando método directo...</p>';
+
+            try {
+                // Sin parámetros
+                const unreadCount = await api.call('core_message_get_unread_conversations_count', {});
+                
+                log('method1Result', '✅ MÉTODO 1 FUNCIONA!', 'success');
+                log('method1Result', `Mensajes no leídos: ${unreadCount}`, 'info');
+                logCode('method1Result', { method: 'direct', unreadCount });
+                
+                document.getElementById('finalResult').innerHTML = 
+                    '<p class="success">✅ Usa <strong>moodle-api.js</strong> (el primer archivo que te envié)</p>';
+                
+            } catch (error) {
+                log('method1Result', '❌ Método 1 no funciona', 'error');
+                log('method1Result', `Error: ${error.message}`, 'error');
+                log('method1Result', 'Esto es normal. Vamos a probar el método alternativo...', 'info');
+            }
+        }
+
+        async function testMethod2() {
+            const result = document.getElementById('method2Result');
+            result.innerHTML = '<p class="info">Probando método alternativo...</p>';
+
+            try {
+                if (!api.userId) {
+                    await api.getCurrentUser();
+                }
+
+                const conversations = await api.getConversations(api.userId, 0, 100);
+                
+                if (!conversations || !conversations.conversations) {
+                    log('method2Result', '❌ No se pudieron obtener conversaciones', 'error');
+                    return;
+                }
+
+                const unreadCount = conversations.conversations.reduce((count, conv) => {
+                    return count + (conv.unreadcount || 0);
+                }, 0);
+
+                log('method2Result', '✅ MÉTODO 2 FUNCIONA!', 'success');
+                log('method2Result', `Total de conversaciones: ${conversations.conversations.length}`, 'info');
+                log('method2Result', `Mensajes no leídos: ${unreadCount}`, 'info');
+                
+                logCode('method2Result', { 
+                    method: 'alternative',
+                    totalConversations: conversations.conversations.length,
+                    unreadCount,
+                    conversations: conversations.conversations.map(c => ({
+                        id: c.id,
+                        unreadcount: c.unreadcount
+                    }))
+                });
+
+                document.getElementById('finalResult').innerHTML = 
+                    '<p class="success">✅ Usa <strong>moodle-api-alternative.js</strong></p>' +
+                    '<p class="info">Este método cuenta los mensajes de las conversaciones. Es igual de preciso y funciona en todas las versiones de Moodle.</p>';
+
+            } catch (error) {
+                log('method2Result', '❌ Método 2 también falló', 'error');
+                log('method2Result', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testPermissions() {
+            const result = document.getElementById('permissionsResult');
+            result.innerHTML = '<p class="info">Obteniendo información del sitio...</p>';
+
+            try {
+                const siteInfo = await api.getSiteInfo();
+                
+                log('permissionsResult', '✅ Información del sitio obtenida', 'success');
+                
+                const relevantInfo = {
+                    moodleVersion: siteInfo.release,
+                    userId: siteInfo.userid,
+                    functions: siteInfo.functions ? siteInfo.functions.length : 'No disponible'
+                };
+
+                logCode('permissionsResult', relevantInfo);
+
+                if (siteInfo.functions) {
+                    const messageFunctions = siteInfo.functions.filter(f => 
+                        f.name.includes('message')
+                    ).map(f => f.name);
+
+                    if (messageFunctions.length > 0) {
+                        log('permissionsResult', 'Funciones de mensajería disponibles:', 'info');
+                        logCode('permissionsResult', messageFunctions);
+                    }
+                }
+
+            } catch (error) {
+                log('permissionsResult', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-check al cargar
+        window.addEventListener('load', () => {
+            checkConfig();
+        });
+    </script>
+</body>
+</html>

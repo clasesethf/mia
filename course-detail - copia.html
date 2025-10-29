@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIANOIA - Detalle del Curso</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">
+                <img src="dianoia_logo.jpg" alt="DIANOIA" class="navbar-logo">
+                <h1>DIANOIA</h1>
+            </div>
+            <div class="navbar-info">
+                <div class="user-badge">
+                    <span>👤</span>
+                    <span id="userName">Cargando...</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTAINER -->
+    <div class="container">
+        
+        <!-- BOTÓN VOLVER -->
+        <button class="btn btn-secondary mb-2" onclick="Utils.navigateTo('index.html')">
+            ← Volver a materias
+        </button>
+
+        <!-- HEADER DEL CURSO -->
+        <div class="card mb-3" id="courseHeader">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title" id="courseTitle">Cargando...</h2>
+                    <p style="color: var(--gray); margin-top: 0.5rem;" id="courseShortname"></p>
+                </div>
+                <button class="btn btn-outline" onclick="recargarCurso()">
+                    🔄 Recargar
+                </button>
+            </div>
+        </div>
+
+        <!-- ESTADÍSTICAS DEL CURSO -->
+        <div class="stats-grid" id="courseStats">
+            <div class="stat-card">
+                <h3>📝 Tareas</h3>
+                <div class="number" id="statAssignments">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>❓ Cuestionarios</h3>
+                <div class="number" id="statQuizzes">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>💬 Foros</h3>
+                <div class="number" id="statForums">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>📄 Recursos</h3>
+                <div class="number" id="statResources">-</div>
+            </div>
+        </div>
+
+        <!-- TABS DE RECURSOS -->
+        <div class="card">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('assignments')">📝 Tareas</div>
+                <div class="tab" onclick="switchTab('quizzes')">❓ Cuestionarios</div>
+                <div class="tab" onclick="switchTab('forums')">💬 Foros</div>
+                <div class="tab" onclick="switchTab('pages')">📄 Páginas</div>
+                <div class="tab" onclick="switchTab('files')">📁 Archivos</div>
+                <div class="tab" onclick="switchTab('labels')">🏷️ Etiquetas</div>
+            </div>
+
+            <!-- TAB: TAREAS -->
+            <div id="assignmentsTab" class="tab-content active">
+                <div class="flex-between mb-2">
+                    <h3>Tareas del curso</h3>
+                    <button class="btn btn-primary" onclick="Utils.navigateTo('assignments.html', {courseId: currentCourse.id})">
+                        Ver gestión completa →
+                    </button>
+                </div>
+                <div id="assignmentsList">
+                    <div class="loading"><div class="spinner"></div><p>Cargando tareas...</p></div>
+                </div>
+            </div>
+
+            <!-- TAB: CUESTIONARIOS -->
+            <div id="quizzesTab" class="tab-content">
+                <div class="flex-between mb-2">
+                    <h3>Cuestionarios del curso</h3>
+                    <button class="btn btn-primary" onclick="Utils.navigateTo('quizzes.html', {courseId: currentCourse.id})">
+                        Ver gestión completa →
+                    </button>
+                </div>
+                <div id="quizzesList">
+                    <div class="loading"><div class="spinner"></div><p>Cargando cuestionarios...</p></div>
+                </div>
+            </div>
+
+            <!-- TAB: FOROS -->
+            <div id="forumsTab" class="tab-content">
+                <div class="flex-between mb-2">
+                    <h3>Foros del curso</h3>
+                    <div class="flex gap-2">
+                        <button class="btn btn-outline" onclick="crearForo()">
+                            ➕ Nuevo foro
+                        </button>
+                        <button class="btn btn-primary" onclick="Utils.navigateTo('forums.html', {courseId: currentCourse.id})">
+                            Ver gestión completa →
+                        </button>
+                    </div>
+                </div>
+                <div id="forumsList">
+                    <div class="loading"><div class="spinner"></div><p>Cargando foros...</p></div>
+                </div>
+            </div>
+
+            <!-- TAB: PÁGINAS -->
+            <div id="pagesTab" class="tab-content">
+                <div class="flex-between mb-2">
+                    <h3>Páginas del curso</h3>
+                    <button class="btn btn-outline" onclick="generarContenidoIA()">
+                        🤖 Generar contenido con IA
+                    </button>
+                </div>
+                <div id="pagesList">
+                    <div class="loading"><div class="spinner"></div><p>Cargando páginas...</p></div>
+                </div>
+            </div>
+
+            <!-- TAB: ARCHIVOS -->
+            <div id="filesTab" class="tab-content">
+                <div class="flex-between mb-2">
+                    <h3>Archivos y recursos</h3>
+                </div>
+                <div id="filesList">
+                    <div class="loading"><div class="spinner"></div><p>Cargando archivos...</p></div>
+                </div>
+            </div>
+
+            <!-- TAB: ETIQUETAS -->
+            <div id="labelsTab" class="tab-content">
+                <div class="flex-between mb-2">
+                    <h3>Etiquetas del curso</h3>
+                </div>
+                <div id="labelsList">
+                    <div class="loading"><div class="spinner"></div><p>Cargando etiquetas...</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GENÉRICO -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Modal</h2>
+                <span class="close-modal" onclick="closeModal()">×</span>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="js/utils.js"></script>
+    <script src="js/moodle-api.js"></script>
+    <script src="js/gemini-api.js"></script>
+    
+    <script>
+        let currentCourse = null;
+        let courseData = {
+            assignments: [],
+            quizzes: [],
+            forums: [],
+            pages: [],
+            files: [],
+            labels: []
+        };
+        let activeTab = 'assignments';
+
+        // Inicializar
+        window.onload = async function() {
+            // Verificar configuración
+            if (!moodleAPI.isConfigured()) {
+                Utils.showAlert('No estás conectado. Redirigiendo...', 'warning');
+                setTimeout(() => Utils.navigateTo('index.html'), 2000);
+                return;
+            }
+
+            // Obtener ID del curso de la URL
+            const params = Utils.getUrlParams();
+            const courseId = params.id;
+
+            if (!courseId) {
+                Utils.showAlert('No se especificó un curso', 'error');
+                setTimeout(() => Utils.navigateTo('index.html'), 2000);
+                return;
+            }
+
+            // Cargar información del usuario
+            const userInfo = await moodleAPI.getSiteInfo();
+            document.getElementById('userName').textContent = userInfo.fullname;
+
+            // Cargar curso
+            await cargarCurso(courseId);
+        };
+
+        // Cargar curso
+        async function cargarCurso(courseId) {
+            try {
+                Utils.showLoading('Cargando curso...');
+
+                // Obtener información del curso
+                const courses = await moodleAPI.getCourses();
+                currentCourse = courses.find(c => c.id == courseId);
+
+                if (!currentCourse) {
+                    throw new Error('Curso no encontrado');
+                }
+
+                // Actualizar header
+                document.getElementById('courseTitle').textContent = currentCourse.fullname;
+                document.getElementById('courseShortname').textContent = currentCourse.shortname;
+
+                // Cargar todos los recursos
+                await cargarTodosLosRecursos(courseId);
+
+                Utils.hideLoading();
+                Utils.showAlert('Curso cargado correctamente', 'success', 2000);
+
+            } catch (error) {
+                console.error('Error:', error);
+                Utils.showAlert(`Error al cargar el curso: ${error.message}`, 'error');
+                Utils.hideLoading();
+            }
+        }
+
+        // Cargar todos los recursos del curso
+        async function cargarTodosLosRecursos(courseId) {
+            try {
+                // Cargar en paralelo
+                const [assignments, quizzes, forums, pages, resources, labels] = await Promise.all([
+                    moodleAPI.getAssignments([courseId]).catch(() => ({ courses: [] })),
+                    moodleAPI.getQuizzes([courseId]).catch(() => ({ quizzes: [] })),
+                    moodleAPI.getForumsByCourses([courseId]).catch(() => []),
+                    moodleAPI.getPages([courseId]).catch(() => ({ pages: [] })),
+                    moodleAPI.getResources([courseId]).catch(() => ({ resources: [] })),
+                    moodleAPI.getLabels([courseId]).catch(() => ({ labels: [] }))
+                ]);
+
+                // Guardar datos
+                courseData.assignments = assignments.courses?.[0]?.assignments || [];
+                courseData.quizzes = quizzes.quizzes || [];
+                courseData.forums = forums || [];
+                courseData.pages = pages.pages || [];
+                courseData.files = resources.resources || [];
+                courseData.labels = labels.labels || [];
+
+                // Actualizar estadísticas
+                document.getElementById('statAssignments').textContent = courseData.assignments.length;
+                document.getElementById('statQuizzes').textContent = courseData.quizzes.length;
+                document.getElementById('statForums').textContent = courseData.forums.length;
+                document.getElementById('statResources').textContent = 
+                    courseData.pages.length + courseData.files.length + courseData.labels.length;
+
+                // Mostrar el tab activo
+                mostrarTabActivo();
+
+            } catch (error) {
+                console.error('Error cargando recursos:', error);
+                Utils.showAlert('Error al cargar algunos recursos', 'warning');
+            }
+        }
+
+        // Cambiar tab
+        function switchTab(tabName) {
+            activeTab = tabName;
+            
+            // Actualizar tabs visuales
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            
+            const tabs = ['assignments', 'quizzes', 'forums', 'pages', 'files', 'labels'];
+            const index = tabs.indexOf(tabName);
+            
+            document.querySelectorAll('.tab')[index].classList.add('active');
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+            
+            mostrarTabActivo();
+        }
+
+        // Mostrar contenido del tab activo
+        function mostrarTabActivo() {
+            switch(activeTab) {
+                case 'assignments':
+                    mostrarTareas();
+                    break;
+                case 'quizzes':
+                    mostrarCuestionarios();
+                    break;
+                case 'forums':
+                    mostrarForos();
+                    break;
+                case 'pages':
+                    mostrarPaginas();
+                    break;
+                case 'files':
+                    mostrarArchivos();
+                    break;
+                case 'labels':
+                    mostrarEtiquetas();
+                    break;
+            }
+        }
+
+        // === TAREAS ===
+        function mostrarTareas() {
+            const container = document.getElementById('assignmentsList');
+            
+            if (courseData.assignments.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No hay tareas en este curso</div>';
+                return;
+            }
+
+            container.innerHTML = courseData.assignments.map(assignment => `
+                <div class="card mb-2">
+                    <div class="flex-between">
+                        <div>
+                            <h4 style="color: var(--dianoia-blue);">${assignment.name}</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">
+                                📅 Cierre: ${assignment.duedate ? Utils.formatDate(assignment.duedate, 'medium') : 'Sin fecha límite'}
+                            </p>
+                        </div>
+                        <button class="btn btn-primary" onclick="Utils.navigateTo('assignments.html', {courseId: ${currentCourse.id}, assignmentId: ${assignment.id}})">
+                            Ver entregas →
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // === CUESTIONARIOS ===
+        function mostrarCuestionarios() {
+            const container = document.getElementById('quizzesList');
+            
+            if (courseData.quizzes.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No hay cuestionarios en este curso</div>';
+                return;
+            }
+
+            container.innerHTML = courseData.quizzes.map(quiz => `
+                <div class="card mb-2">
+                    <div class="flex-between">
+                        <div>
+                            <h4 style="color: var(--dianoia-blue);">${quiz.name}</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">
+                                📅 Cierre: ${quiz.timeclose ? Utils.formatDate(quiz.timeclose, 'medium') : 'Sin límite'}
+                                | ⏱️ Tiempo: ${quiz.timelimit ? `${quiz.timelimit/60} min` : 'Ilimitado'}
+                            </p>
+                        </div>
+                        <button class="btn btn-primary" onclick="Utils.navigateTo('quizzes.html', {courseId: ${currentCourse.id}, quizId: ${quiz.id}})">
+                            Ver intentos →
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // === FOROS ===
+        function mostrarForos() {
+            const container = document.getElementById('forumsList');
+            
+            if (courseData.forums.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No hay foros en este curso</div>';
+                return;
+            }
+
+            container.innerHTML = courseData.forums.map(forum => `
+                <div class="card mb-2">
+                    <div class="flex-between">
+                        <div>
+                            <h4 style="color: var(--dianoia-blue);">${forum.name}</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">
+                                ${Utils.truncate(forum.intro || 'Sin descripción', 100)}
+                            </p>
+                        </div>
+                        <button class="btn btn-primary" onclick="Utils.navigateTo('forums.html', {courseId: ${currentCourse.id}, forumId: ${forum.id}})">
+                            Ver discusiones →
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // === PÁGINAS ===
+        function mostrarPaginas() {
+            const container = document.getElementById('pagesList');
+            
+            if (courseData.pages.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No hay páginas en este curso</div>';
+                return;
+            }
+
+            container.innerHTML = courseData.pages.map(page => `
+                <div class="card mb-2">
+                    <div class="flex-between">
+                        <div>
+                            <h4 style="color: var(--dianoia-blue);">${page.name}</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">
+                                ${Utils.truncate(page.intro || 'Sin descripción', 100)}
+                            </p>
+                        </div>
+                        <div class="flex gap-1">
+                            <button class="btn btn-outline" onclick="verPagina(${page.id})">
+                                👁️ Ver
+                            </button>
+                            <button class="btn btn-warning" onclick="editarConIA(${page.id}, 'page')">
+                                🤖 Editar con IA
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // === ARCHIVOS ===
+        function mostrarArchivos() {
+            const container = document.getElementById('filesList');
+            
+            if (courseData.files.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No hay archivos en este curso</div>';
+                return;
+            }
+
+            container.innerHTML = courseData.files.map(file => `
+                <div class="card mb-2">
+                    <div class="flex-between">
+                        <div>
+                            <h4 style="color: var(--dianoia-blue);">📎 ${file.name}</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">
+                                ${Utils.truncate(file.intro || 'Archivo del curso', 100)}
+                            </p>
+                        </div>
+                        <button class="btn btn-primary" onclick="window.open('${file.fileurl || file.contentfiles?.[0]?.fileurl}', '_blank')">
+                            Descargar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // === ETIQUETAS ===
+        function mostrarEtiquetas() {
+            const container = document.getElementById('labelsList');
+            
+            if (courseData.labels.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No hay etiquetas en este curso</div>';
+                return;
+            }
+
+            container.innerHTML = courseData.labels.map(label => `
+                <div class="card mb-2">
+                    <div style="padding: 1rem; border-left: 4px solid var(--dianoia-blue);">
+                        ${label.intro || 'Sin contenido'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // === ACCIONES ===
+        function crearForo() {
+            Utils.showAlert('Función en desarrollo: Crear foro', 'info');
+        }
+
+        function generarContenidoIA() {
+            openModal('Generar contenido con IA', `
+                <div class="form-group">
+                    <label>Tema del contenido:</label>
+                    <input type="text" id="aiTopic" class="form-control" placeholder="Ej: Introducción a la Ética Kantiana">
+                </div>
+                <div class="form-group">
+                    <label>Nivel:</label>
+                    <select id="aiLevel" class="form-control">
+                        <option value="universitario">Universitario</option>
+                        <option value="secundario">Secundario</option>
+                        <option value="general">General</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Longitud:</label>
+                    <select id="aiLength" class="form-control">
+                        <option value="corto">Corto (~300 palabras)</option>
+                        <option value="medio">Medio (~600 palabras)</option>
+                        <option value="largo">Largo (~1000 palabras)</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="procesarGeneracionIA()">
+                    🤖 Generar contenido
+                </button>
+            `);
+        }
+
+        async function procesarGeneracionIA() {
+            const topic = document.getElementById('aiTopic').value;
+            const level = document.getElementById('aiLevel').value;
+            const length = document.getElementById('aiLength').value;
+
+            if (!topic) {
+                Utils.showAlert('Ingresa un tema', 'warning');
+                return;
+            }
+
+            Utils.showLoading('Generando contenido con IA...');
+            closeModal();
+
+            try {
+                const content = await geminiAPI.generarContenidoPagina(topic, level, length);
+                
+                Utils.hideLoading();
+                openModal('Contenido generado', `
+                    <div class="alert alert-success">
+                        ✅ Contenido generado exitosamente. Ahora puedes copiarlo y pegarlo en una nueva página de Moodle.
+                    </div>
+                    <div style="background: #f9fafb; padding: 1rem; border-radius: 8px; max-height: 400px; overflow-y: auto;">
+                        ${content}
+                    </div>
+                    <button class="btn btn-primary mt-2" onclick="Utils.copyToClipboard(document.querySelector('#modalBody > div:nth-child(2)').innerText)">
+                        📋 Copiar al portapapeles
+                    </button>
+                `);
+            } catch (error) {
+                Utils.hideLoading();
+                Utils.showAlert(`Error al generar contenido: ${error.message}`, 'error');
+            }
+        }
+
+        function verPagina(pageId) {
+            const page = courseData.pages.find(p => p.id === pageId);
+            if (page) {
+                openModal(page.name, `
+                    <div style="padding: 1rem;">
+                        ${page.content || page.intro || 'Sin contenido'}
+                    </div>
+                `);
+            }
+        }
+
+        function editarConIA(pageId, type) {
+            Utils.showAlert('Función en desarrollo: Editar con IA', 'info');
+        }
+
+        // Recargar curso
+        async function recargarCurso() {
+            await cargarCurso(currentCourse.id);
+        }
+
+        // Funciones de modal
+        function openModal(title, body) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = body;
+            document.getElementById('modal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
