@@ -3,7 +3,7 @@ class GeminiAPI {
     constructor() {
         this.apiKey = moodleAPI.config.geminiKey;
         this.baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models';
-        this.model = 'gemini-2.5-flash';
+        this.model = 'gemini-2.0-flash';
     }
 
     // Actualizar API key
